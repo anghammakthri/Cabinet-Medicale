@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Liste des Rendez-vous - Cabinet Médical</title>
+</head>
+<body>
+<div th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-calendar-alt text-info"></i> Liste des Rendez-vous
+        </h2>
+        <a th:href="@{/rendez-vous/nouveau}" class="btn btn-info">
+            <i class="fas fa-calendar-plus"></i> Nouveau Rendez-vous
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h3 class="mb-0" th:text="${nbPlanifie}">0</h3>
+                    <small class="text-muted">Planifiés</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h3 class="mb-0" th:text="${nbConfirme}">0</h3>
+                    <small class="text-muted">Confirmés</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-secondary">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-double fa-2x text-secondary mb-2"></i>
+                    <h3 class="mb-0" th:text="${nbTermine}">0</h3>
+                    <small class="text-muted">Terminés</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                    <h3 class="mb-0" th:text="${nbAnnule}">0</h3>
+                    <small class="text-muted">Annulés</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${rendezVous.isEmpty()}" class="card">
+        <div class="card-body text-center text-muted py-5">
+            <i class="fas fa-calendar-times fa-5x mb-3 opacity-25"></i>
+            <h4>Aucun rendez-vous trouvé</h4>
+            <p>Commencez par planifier un nouveau rendez-vous</p>
+            <a th:href="@{/rendez-vous/nouveau}" class="btn btn-info">
+                <i class="fas fa-calendar-plus"></i> Planifier un rendez-vous
+            </a>
+        </div>
+    </div>
+
+    <div class="card" th:unless="${rendezVous.isEmpty()}">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th style="width: 50px;"><i class="fas fa-hashtag"></i></th>
+                        <th><i class="fas fa-calendar"></i> Date & Heure</th>
+                        <th><i class="fas fa-user"></i> Patient</th>
+                        <th><i class="fas fa-user-md"></i> Médecin</th>
+                        <th><i class="fas fa-notes-medical"></i> Motif</th>
+                        <th><i class="fas fa-info-circle"></i> Statut</th>
+                        <th style="width: 120px;">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="rdv, iterStat : ${rendezVous}"
+                        th:classappend="${#temporals.format(rdv.dateHeure, 'yyyy-MM-dd') == #temporals.format(#temporals.createNow(), 'yyyy-MM-dd')} ? 'table-info' : ''">
+                        <td class="fw-bold text-muted" th:text="${iterStat.count}"></td>
+                        <td>
+                            <div>
+                                <i class="fas fa-calendar text-primary"></i>
+                                <strong th:text="${#temporals.format(rdv.dateHeure, 'dd/MM/yyyy')}"></strong>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-clock"></i>
+                                <span th:text="${#temporals.format(rdv.dateHeure, 'HH:mm')}"></span>
+                            </small>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img th:src="@{${rdv.patient.photoUrlOrDefault}}"
+                                     class="avatar-small me-2"
+                                     alt="Patient">
+                                <div>
+                                    <div th:text="${rdv.patient.nomComplet}"></div>
+                                    <small class="text-muted" th:text="${rdv.patient.telephone}"></small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img th:src="@{${rdv.medecin.photoUrlOrDefault}}"
+                                     class="avatar-small me-2"
+                                     alt="Médecin">
+                                <div>
+                                    <div th:text="${rdv.medecin.nomComplet}"></div>
+                                    <small class="text-muted" th:text="${rdv.medecin.specialite}"></small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:text="${#strings.abbreviate(rdv.motif, 50)}"></span>
+                        </td>
+                        <td>
+                           <span th:switch="${rdv.statut.name()}">
+                            <span th:case="'PLANIFIE'" class="badge bg-warning text-dark" th:text="${rdv.statut.libelle}"></span>
+                            <span th:case="'CONFIRME'" class="badge bg-success" th:text="${rdv.statut.libelle}"></span>
+                            <span th:case="'TERMINE'" class="badge bg-secondary" th:text="${rdv.statut.libelle}"></span>
+                            <span th:case="*" class="badge bg-danger" th:text="${rdv.statut.libelle}"></span>
+                           </span>
+
+
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a th:href="@{/rendez-vous/{id}/modifier(id=${rdv.id})}"
+                                   class="btn btn-outline-warning"
+                                   title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a th:href="@{/rendez-vous/{id}/supprimer(id=${rdv.id})}"
+                                   class="btn btn-outline-danger"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce rendez-vous ?')"
+                                   title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3 d-flex justify-content-between align-items-center">
+                    <span class="text-muted">
+                        <i class="fas fa-info-circle"></i>
+                        Total: <strong th:text="${rendezVous.size()}"></strong> rendez-vous
+                    </span>
+                <a th:href="@{/rendez-vous/nouveau}" class="btn btn-info">
+                    <i class="fas fa-calendar-plus"></i> Nouveau Rendez-vous
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Légende -->
+    <div class="card mt-3">
+        <div class="card-body">
+            <small class="text-muted">
+                <i class="fas fa-info-circle"></i>
+                <strong>Légende:</strong>
+                <span class="badge bg-warning text-dark ms-2">Planifié</span>
+                <span class="badge bg-success ms-2">Confirmé</span>
+                <span class="badge bg-secondary ms-2">Terminé</span>
+                <span class="badge bg-danger ms-2">Annulé</span>
+                <span class="ms-3 text-info"><i class="fas fa-square"></i> = Aujourd'hui</span>
+            </small>
+        </div>
+    </div>
+</div>
+</body>
+</html>

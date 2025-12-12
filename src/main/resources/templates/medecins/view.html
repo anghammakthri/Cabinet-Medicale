@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+  <title>Profil Médecin - Cabinet Médical</title>
+</head>
+<body>
+<div th:fragment="content">
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-body text-center">
+          <img th:src="@{${medecin.photoUrlOrDefault}}"
+               class="avatar-preview mb-3"
+               alt="Photo du médecin">
+          <h4 class="text-success fw-bold" th:text="${medecin.nomComplet}"></h4>
+          <p class="text-muted">
+            <i class="fas fa-stethoscope"></i>
+            <span th:text="${medecin.specialite}"></span>
+          </p>
+          <hr>
+          <div class="d-grid gap-2">
+            <a th:href="@{/medecins/{id}/modifier(id=${medecin.id})}"
+               class="btn btn-warning">
+              <i class="fas fa-edit"></i> Modifier le profil
+            </a>
+            <a th:href="@{/rendez-vous/nouveau}"
+               class="btn btn-success">
+              <i class="fas fa-calendar-plus"></i> Prendre RDV
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h6 class="mb-0">
+            <i class="fas fa-chart-bar"></i> Statistiques
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span><i class="fas fa-calendar-check text-info"></i> Rendez-vous:</span>
+            <strong th:text="${medecin.rendezVous.size()}"></strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2" th:if="${medecin.anneesExperience != null}">
+            <span><i class="fas fa-award text-warning"></i> Expérience:</span>
+            <strong th:text="${medecin.anneesExperience + ' ans'}"></strong>
+          </div>
+          <div class="d-flex justify-content-between" th:if="${medecin.tarifConsultation != null}">
+            <span><i class="fas fa-euro-sign text-success"></i> Tarif:</span>
+            <strong th:text="${medecin.tarifConsultation + ' dt'}"></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-id-card"></i> Informations Personnelles
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <h6 class="text-muted mb-1">Nom Complet</h6>
+              <p class="fs-5 mb-0" th:text="${medecin.nomComplet}"></p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted mb-1">Sexe</h6>
+              <p class="mb-0">
+                <span th:if="${medecin.sexe == 'M'}">
+                  <i class="fas fa-mars text-primary"></i> Masculin
+                </span>
+                <span th:if="${medecin.sexe == 'F'}">
+                  <i class="fas fa-venus text-danger"></i> Féminin
+                </span>
+              </p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-muted mb-1">Téléphone</h6>
+              <p class="mb-0">
+                <i class="fas fa-phone text-success"></i>
+                <span th:text="${medecin.telephone}"></span>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted mb-1">Email</h6>
+              <p class="mb-0">
+                <i class="fas fa-envelope text-success"></i>
+                <span th:text="${medecin.email}"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-briefcase-medical"></i> Informations Professionnelles
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <h6 class="text-muted mb-1">Spécialité</h6>
+              <p class="mb-0">
+                <i class="fas fa-stethoscope text-success"></i>
+                <span th:text="${medecin.specialite}"></span>
+              </p>
+            </div>
+            <div class="col-md-6" th:if="${medecin.numeroOrdre != null}">
+              <h6 class="text-muted mb-1">Numéro d'Ordre</h6>
+              <p class="mb-0">
+                <i class="fas fa-certificate text-info"></i>
+                <span th:text="${medecin.numeroOrdre}"></span>
+              </p>
+            </div>
+          </div>
+          <div class="row" th:if="${medecin.adresseCabinet != null}">
+            <div class="col-md-12">
+              <h6 class="text-muted mb-1">Adresse du Cabinet</h6>
+              <p class="mb-0">
+                <i class="fas fa-map-marker-alt text-danger"></i>
+                <span th:text="${medecin.adresseCabinet}"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-4" th:if="${medecin.bio != null and !medecin.bio.isEmpty()}">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-user-circle"></i> Biographie Professionnelle
+          </h5>
+        </div>
+        <div class="card-body">
+          <p th:text="${medecin.bio}"></p>
+        </div>
+      </div>
+      <div class="card mb-4" th:if="${medecin.diplomes != null and !medecin.diplomes.isEmpty()}">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-graduation-cap"></i> Diplômes et Certifications
+          </h5>
+        </div>
+        <div class="card-body">
+          <p class="mb-0" th:text="${medecin.diplomes}"></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-calendar-alt"></i> Rendez-vous
+          </h5>
+        </div>
+        <div class="card-body">
+          <div th:if="${medecin.rendezVous.isEmpty()}" class="text-center text-muted py-4">
+            <i class="fas fa-calendar-times fa-3x mb-3 opacity-25"></i>
+            <p>Aucun rendez-vous planifié</p>
+          </div>
+          <div class="list-group" th:unless="${medecin.rendezVous.isEmpty()}">
+            <div class="list-group-item" th:each="rdv : ${medecin.rendezVous}">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-center mb-2">
+                    <img th:src="@{${rdv.patient.photoUrlOrDefault}}"
+                         class="avatar-small me-2"
+                         alt="Patient">
+                    <h6 class="mb-0" th:text="${rdv.patient.nomComplet}"></h6>
+                  </div>
+                  <p class="mb-1">
+                    <i class="fas fa-calendar"></i>
+                    <strong th:text="${#temporals.format(rdv.dateHeure, 'dd/MM/yyyy')}"></strong>
+                    <strong th:text="${#temporals.format(rdv.dateHeure, 'HH:mm')}"></strong>
+                  </p>
+                  <p class="mb-1 text-muted">
+                    <i class="fas fa-notes-medical"></i>
+                    <span th:text="${rdv.motif}"></span>
+                  </p>
+                </div>
+                <span th:switch="${rdv.statut.name()}">
+    <span th:case="'PLANIFIE'" class="badge bg-warning text-dark" th:text="${rdv.statut.libelle}"></span>
+    <span th:case="'CONFIRME'" class="badge bg-success" th:text="${rdv.statut.libelle}"></span>
+    <span th:case="'TERMINE'" class="badge bg-secondary" th:text="${rdv.statut.libelle}"></span>
+    <span th:case="*" class="badge bg-danger" th:text="${rdv.statut.libelle}"></span>
+</span>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4">
+    <a th:href="@{/medecins}" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Retour à la liste
+    </a>
+  </div>
+</div>
+</body>
+</html>

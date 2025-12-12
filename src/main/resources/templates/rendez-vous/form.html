@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+  <title th:text="${rendezVous.id != null ? 'Modifier Rendez-vous' : 'Nouveau Rendez-vous'}">RDV</title>
+</head>
+<body>
+<div th:fragment="content">
+  <div class="row justify-content-center">
+    <div class="col-md-9">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h4 class="mb-0">
+            <i th:class="${rendezVous.id != null ? 'fas fa-edit' : 'fas fa-calendar-plus'}"></i>
+            <span th:text="${rendezVous.id != null ? 'Modifier Rendez-vous' : 'Nouveau Rendez-vous'}"></span>
+          </h4>
+        </div>
+        <div class="card-body">
+          <form th:action="${rendezVous.id != null ? '/rendez-vous/' + rendezVous.id + '/modifier' : '/rendez-vous/nouveau'}"
+                th:object="${rendezVous}"
+                method="post">
+
+            <!-- Date et heure -->
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              <strong>Important:</strong> Sélectionnez d'abord la date et l'heure du rendez-vous
+            </div>
+
+            <div class="mb-4">
+              <label for="dateHeure" class="form-label">
+                <i class="fas fa-calendar-alt"></i>
+                Date et Heure du Rendez-vous <span class="text-danger">*</span>
+              </label>
+              <input type="datetime-local"
+                     class="form-control form-control-lg"
+                     th:field="*{dateHeure}"
+                     th:classappend="${#fields.hasErrors('dateHeure')} ? 'is-invalid' : ''"
+                     id="dateHeure">
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('dateHeure')}" th:errors="*{dateHeure}"></div>
+              <small class="form-text text-muted">
+                <i class="fas fa-lightbulb"></i>
+                Le rendez-vous doit être planifié dans le futur
+              </small>
+            </div>
+            <hr class="my-4">
+            <h5 class="mb-3">
+              <i class="fas fa-users"></i> Participants
+            </h5>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="patient" class="form-label">
+                  <i class="fas fa-user text-primary"></i>
+                  Patient <span class="text-danger">*</span>
+                </label>
+                <select class="form-select form-select-lg"
+                        th:field="*{patient.id}"
+                        th:classappend="${#fields.hasErrors('patient')} ? 'is-invalid' : ''"
+                        id="patient"
+                        onchange="updatePatientInfo(this)">
+                  <option value="">-- Sélectionner un patient --</option>
+                  <option th:each="patient : ${patients}"
+                          th:value="${patient.id}"
+                          th:data-phone="${patient.telephone}"
+                          th:data-age="${patient.age}"
+                          th:data-photo="${patient.photoUrlOrDefault}"
+                          th:text="${patient.nomComplet + ' (' + patient.age + ' ans)'}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('patient')}" th:errors="*{patient}"></div>
+                <div id="patientInfo" class="mt-2 d-none">
+                  <div class="card bg-light">
+                    <div class="card-body py-2">
+                      <div class="d-flex align-items-center">
+                        <img id="patientPhoto" src="" class="avatar-small me-2" alt="Patient">
+                        <div class="small">
+                          <div id="patientName"></div>
+                          <div class="text-muted" id="patientDetails"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="medecin" class="form-label">
+                  <i class="fas fa-user-md text-success"></i>
+                  Médecin <span class="text-danger">*</span>
+                </label>
+                <select class="form-select form-select-lg"
+                        th:field="*{medecin.id}"
+                        th:classappend="${#fields.hasErrors('medecin')} ? 'is-invalid' : ''"
+                        id="medecin"
+                        onchange="updateMedecinInfo(this)">
+                  <option value="">-- Sélectionner un médecin --</option>
+                  <option th:each="medecin : ${medecins}"
+                          th:value="${medecin.id}"
+                          th:data-specialite="${medecin.specialite}"
+                          th:data-phone="${medecin.telephone}"
+                          th:data-photo="${medecin.photoUrlOrDefault}"
+                          th:text="${medecin.nomComplet + ' (' + medecin.specialite + ')'}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('medecin')}" th:errors="*{medecin}"></div>
+                <div id="medecinInfo" class="mt-2 d-none">
+                  <div class="card bg-light">
+                    <div class="card-body py-2">
+                      <div class="d-flex align-items-center">
+                        <img id="medecinPhoto" src="" class="avatar-small me-2" alt="Médecin">
+                        <div class="small">
+                          <div id="medecinName"></div>
+                          <div class="text-muted" id="medecinDetails"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-4">
+            <h5 class="mb-3">
+              <i class="fas fa-clipboard-list"></i> Détails de la Consultation
+            </h5>
+
+            <div class="mb-3">
+              <label for="motif" class="form-label">
+                <i class="fas fa-notes-medical"></i>
+                Motif de consultation <span class="text-danger">*</span>
+              </label>
+              <input type="text"
+                     class="form-control form-control-lg"
+                     th:field="*{motif}"
+                     th:classappend="${#fields.hasErrors('motif')} ? 'is-invalid' : ''"
+                     id="motif"
+                     placeholder="Ex: Consultation de suivi, Douleurs abdominales, Contrôle annuel..."
+                     list="motifs-suggestions">
+              <datalist id="motifs-suggestions">
+                <option value="Consultation de suivi">
+                <option value="Contrôle annuel">
+                <option value="Renouvellement d'ordonnance">
+                <option value="Certificat médical">
+                <option value="Vaccination">
+                <option value="Bilan de santé">
+              </datalist>
+              <div class="invalid-feedback" th:if="${#fields.hasErrors('motif')}" th:errors="*{motif}"></div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="statut" class="form-label">
+                  <i class="fas fa-info-circle"></i>
+                  Statut du rendez-vous
+                </label>
+                <select class="form-select" th:field="*{statut}" id="statut">
+                  <option th:each="stat : ${statuts}"
+                          th:value="${stat}"
+                          th:text="${stat.libelle}"></option>
+                </select>
+                <small class="form-text text-muted">
+                  <span class="badge bg-warning text-dark">Planifié</span> par défaut
+                </small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label">
+                <i class="fas fa-comment"></i>
+                Notes supplémentaires
+              </label>
+              <textarea class="form-control"
+                        th:field="*{notes}"
+                        id="notes"
+                        rows="4"
+                        placeholder="Notes ou instructions particulières pour ce rendez-vous..."></textarea>
+              <small class="form-text text-muted">
+                Ces notes seront visibles dans le dossier du patient
+              </small>
+            </div>
+            <div class="alert alert-light border">
+              <h6><i class="fas fa-clipboard-check"></i> Récapitulatif</h6>
+              <div id="recapitulatif" class="text-muted">
+                <i class="fas fa-info-circle"></i>
+                Sélectionnez un patient et un médecin pour voir le récapitulatif
+              </div>
+            </div>
+            <hr class="my-4">
+            <div class="d-flex justify-content-between">
+              <a th:href="@{/rendez-vous}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left"></i> Annuler
+              </a>
+              <button type="submit" class="btn btn-info btn-lg">
+                <i class="fas fa-save"></i> Enregistrer le rendez-vous
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updatePatientInfo(select) {
+    const option = select.options[select.selectedIndex];
+    const info = document.getElementById('patientInfo');
+
+    if (option.value) {
+      document.getElementById('patientPhoto').src = option.dataset.photo;
+      document.getElementById('patientName').textContent = option.text.split(' (')[0];
+      document.getElementById('patientDetails').innerHTML =
+              '<i class="fas fa-phone"></i> ' + option.dataset.phone +
+              ' • ' + option.dataset.age + ' ans';
+      info.classList.remove('d-none');
+      updateRecapitulatif();
+    } else {
+      info.classList.add('d-none');
+    }
+  }
+
+  function updateMedecinInfo(select) {
+    const option = select.options[select.selectedIndex];
+    const info = document.getElementById('medecinInfo');
+
+    if (option.value) {
+      document.getElementById('medecinPhoto').src = option.dataset.photo;
+      document.getElementById('medecinName').textContent = option.text.split(' (')[0];
+      document.getElementById('medecinDetails').innerHTML =
+              '<i class="fas fa-stethoscope"></i> ' + option.dataset.specialite +
+              ' • <i class="fas fa-phone"></i> ' + option.dataset.phone;
+      info.classList.remove('d-none');
+      updateRecapitulatif();
+    } else {
+      info.classList.add('d-none');
+    }
+  }
+
+  function updateRecapitulatif() {
+    const patient = document.getElementById('patient');
+    const medecin = document.getElementById('medecin');
+    const dateHeure = document.getElementById('dateHeure');
+    const motif = document.getElementById('motif');
+    const recapDiv = document.getElementById('recapitulatif');
+
+    if (patient.value && medecin.value && dateHeure.value) {
+      const date = new Date(dateHeure.value);
+      const dateStr = date.toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      recapDiv.innerHTML = `
+                    <strong>Rendez-vous prévu:</strong><br>
+                    <i class="fas fa-calendar-alt text-primary"></i> ${dateStr}<br>
+                    <i class="fas fa-user text-primary"></i> Patient: ${patient.options[patient.selectedIndex].text.split(' (')[0]}<br>
+                    <i class="fas fa-user-md text-success"></i> Médecin: ${medecin.options[medecin.selectedIndex].text.split(' (')[0]}
+                    ${motif.value ? '<br><i class="fas fa-notes-medical text-info"></i> Motif: ' + motif.value : ''}
+                `;
+    }
+  }
+  window.addEventListener('DOMContentLoaded', function() {
+    const patientSelect = document.getElementById('patient');
+    const medecinSelect = document.getElementById('medecin');
+
+    if (patientSelect.value) updatePatientInfo(patientSelect);
+    if (medecinSelect.value) updateMedecinInfo(medecinSelect);
+  });
+  document.getElementById('dateHeure')?.addEventListener('change', updateRecapitulatif);
+  document.getElementById('motif')?.addEventListener('input', updateRecapitulatif);
+</script>
+</body>
+</html>

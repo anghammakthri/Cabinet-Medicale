@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+
+<head>
+  <title th:text="${medecin.id != null ? 'Modifier Médecin' : 'Nouveau Médecin'}">Médecin</title>
+  <script defer>
+    function previewImage(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => document.getElementById('photoPreview').src = e.target.result;
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+  </script>
+
+</head>
+
+<body>
+<div th:fragment="content">
+
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h4 class="mb-0">
+            <i th:class="${medecin.id != null ? 'fas fa-edit' : 'fas fa-user-md'}"></i>
+            <span th:text="${medecin.id != null ? 'Modifier Médecin' : 'Nouveau Médecin'}"></span>
+          </h4>
+        </div>
+
+        <div class="card-body">
+
+          <form th:action="${medecin.id != null ? '/medecins/' + medecin.id + '/modifier' : '/medecins/nouveau'}"
+                th:object="${medecin}"
+                method="post"
+                enctype="multipart/form-data">
+            <div class="row mb-4">
+              <div class="col-md-12 text-center">
+                <img id="photoPreview"
+                     th:src="${medecin.photoUrlOrDefault}"
+                     class="avatar-preview"
+                     alt="Photo du médecin">
+
+                <div class="mt-3">
+                  <label for="photoFile" class="btn btn-outline-success">
+                    <i class="fas fa-camera"></i> Choisir une photo
+                  </label>
+                  <input type="file" class="d-none" id="photoFile"
+                         name="photoFile" accept="image/*">
+                  <script>
+                    document.addEventListener("DOMContentLoaded", () => {
+                      const fileInput = document.getElementById("photoFile");
+                      const photoPreview = document.getElementById("photoPreview");
+
+                      if (!fileInput || !photoPreview) {
+                        console.warn("IDs not found. Check for duplicate or missing IDs.");
+                        return;
+                      }
+
+                      fileInput.addEventListener("change", function (event) {
+                        const file = event.target.files && event.target.files[0];
+                        console.log("Change event fired. File present:", !!file);
+
+                        if (!file) return;
+
+                        const url = URL.createObjectURL(file);
+                        photoPreview.src = url;
+                        photoPreview.onload = () => {
+                          URL.revokeObjectURL(url);
+                          console.log("Preview updated.");
+                        };
+                      });
+                    });
+                  </script>
+
+                </div>
+
+
+                <div th:if="${medecin.id != null and medecin.photoUrl != null}" class="mt-3">
+                  <div class="form-check form-switch d-inline-block">
+                    <input class="form-check-input" type="checkbox" id="deletePhoto" name="deletePhoto">
+                    <label class="form-check-label" for="deletePhoto">
+                      <i class="fas fa-trash"></i> Supprimer la photo
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+            <hr class="mb-4">
+            <h5 class="mb-3"><i class="fas fa-id-card"></i> Informations Personnelles</h5>
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <label for="nom" class="form-label">Nom <span class="text-danger">*</span></label>
+                <input type="text"
+                       class="form-control"
+                       th:field="*{nom}"
+                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid' : ''"
+                       id="nom">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+              </div>
+              <div class="col-md-4">
+                <label for="prenom" class="form-label">Prénom <span class="text-danger">*</span></label>
+                <input type="text"
+                       class="form-control"
+                       th:field="*{prenom}"
+                       th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid' : ''"
+                       id="prenom">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></div>
+              </div>
+              <div class="col-md-4">
+                <label for="sexe" class="form-label">Sexe <span class="text-danger">*</span></label>
+                <select class="form-select"
+                        th:field="*{sexe}"
+                        th:classappend="${#fields.hasErrors('sexe')} ? 'is-invalid' : ''"
+                        id="sexe">
+                  <option value="">-- Choisir --</option>
+                  <option value="M">Masculin</option>
+                  <option value="F">Féminin</option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('sexe')}" th:errors="*{sexe}"></div>
+              </div>
+            </div>
+            <h5 class="mb-3 mt-4"><i class="fas fa-briefcase-medical"></i> Informations Professionnelles</h5>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="specialite" class="form-label">Spécialité <span class="text-danger">*</span></label>
+                <select class="form-select" th:field="*{specialite}" th:classappend="${#fields.hasErrors('specialite')} ? 'is-invalid' : ''" id="specialite">
+                  <option value="">-- Choisir une spécialité --</option>
+                  <option value="Médecine Générale">Médecine Générale</option>
+                  <option value="Cardiologie">Cardiologie</option>
+                  <option value="Dermatologie">Dermatologie</option>
+                  <option value="Pédiatrie">Pédiatrie</option>
+                  <option value="Gynécologie">Gynécologie</option>
+                  <option value="Psychiatrie">Psychiatrie</option>
+                  <option value="Ophtalmologie">Ophtalmologie</option>
+                  <option value="ORL">ORL</option>
+                  <option value="Dentiste">Dentiste</option>
+                  <option value="Orthopédie">Orthopédie</option>
+                  <option value="Neurologie">Neurologie</option>
+                  <option value="Radiologie">Radiologie</option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('specialite')}" th:errors="*{specialite}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="numeroOrdre" class="form-label">Numéro d'Ordre</label>
+                <input type="text"
+                       class="form-control"
+                       th:field="*{numeroOrdre}"
+                       id="numeroOrdre"
+                       placeholder="Ex: 123456789">
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="anneesExperience" class="form-label">Années d'Expérience</label>
+                <input type="number"
+                       class="form-control"
+                       th:field="*{anneesExperience}"
+                       id="anneesExperience"
+                       min="0"
+                       placeholder="Ex: 10">
+              </div>
+              <div class="col-md-6">
+                <label for="tarifConsultation" class="form-label">Tarif Consultation (dt)</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-euro-sign"></i></span>
+                  <input type="number"
+                         class="form-control"
+                         th:field="*{tarifConsultation}"
+                         id="tarifConsultation"
+                         step="0.01"
+                         min="0"
+                         placeholder="Ex: 50.00">
+                </div>
+              </div>
+            </div>
+            <h5 class="mb-3 mt-4"><i class="fas fa-address-book"></i> Contact</h5>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="telephone" class="form-label">Téléphone <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                  <input type="text"
+                         class="form-control"
+                         th:field="*{telephone}"
+                         th:classappend="${#fields.hasErrors('telephone')} ? 'is-invalid' : ''"
+                         id="telephone">
+                  <div class="invalid-feedback" th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                  <input type="email"
+                         class="form-control"
+                         th:field="*{email}"
+                         th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                         id="email">
+                  <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="adresseCabinet" class="form-label">Adresse du Cabinet</label>
+              <textarea class="form-control"
+                        th:field="*{adresseCabinet}"
+                        id="adresseCabinet"
+                        rows="2"
+                        placeholder="Ex: 45 Avenue de la République, 75011 Paris"></textarea>
+            </div>
+            <h5 class="mb-3 mt-4"><i class="fas fa-graduation-cap"></i> Qualifications</h5>
+            <div class="mb-3">
+              <label for="diplomes" class="form-label">Diplômes et Certifications</label>
+              <textarea class="form-control"
+                        th:field="*{diplomes}"
+                        id="diplomes"
+                        rows="3"
+                        placeholder="Ex: Doctorat en Médecine - Université Paris Descartes, Spécialisation en Cardiologie..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label for="bio" class="form-label">Biographie Professionnelle</label>
+              <textarea class="form-control"
+                        th:field="*{bio}"
+                        id="bio"
+                        rows="4"
+                        placeholder="Présentez votre parcours, vos domaines d'expertise..."></textarea>
+            </div>
+            <hr class="my-4">
+            <div class="d-flex justify-content-between">
+              <a th:href="@{/medecins}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Retour
+              </a>
+              <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Enregistrer
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const fileInput = document.getElementById("photoFile");
+    const photoPreview = document.getElementById("photoPreview");
+
+    fileInput.addEventListener("change", function () {
+      if (this.files && this.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => photoPreview.src = e.target.result;
+        reader.readAsDataURL(this.files[0]);
+      }
+    });
+  });
+</script>
+</body>
+</html>

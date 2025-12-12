@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+  <title>Tableau de bord - Cabinet Médical</title>
+</head>
+<body>
+<div th:fragment="content">
+  <div class="page-header">
+    <div class="container">
+      <h1 class="display-4">
+        <i class="fa-solid fa-chart-line"></i> Tableau de bord
+      </h1>
+      <p class="lead mb-0">Vue d'ensemble de votre cabinet médical</p>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      <div class="card stat-card border-primary text-dark bg-gradient"
+           style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-users mb-3"></i>
+          <h6 class="card-title text-uppercase">Total Patients</h6>
+          <h2 class="mb-0 fw-bold" th:text="${totalPatients}">0</h2>
+          <small>Patients enregistrés</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card border-success text-dark bg-gradient"
+           style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-user-doctor mb-3"></i>
+          <h6 class="card-title text-uppercase">Total Médecins</h6>
+          <h2 class="mb-0 fw-bold" th:text="${totalMedecins}">0</h2>
+          <small>Praticiens actifs</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card border-info text-dark bg-gradient"
+           style="background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-calendar-check mb-3"></i>
+          <h6 class="card-title text-uppercase">Total Rendez-vous</h6>
+          <h2 class="mb-0 fw-bold" th:text="${totalRendezVous}">0</h2>
+          <small>Consultations prévues</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card border-warning text-dark bg-gradient"
+           style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-clock mb-3"></i>
+          <h6 class="card-title text-uppercase">RDV Planifiés</h6>
+          <h2 class="mb-0 fw-bold" th:text="${rdvPlanifies}">0</h2>
+          <small>En attente</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fa-solid fa-bolt"></i> Actions rapides
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <a th:href="@{/patients/nouveau}" class="btn btn-primary w-100 py-3">
+                <i class="fa-solid fa-user-plus fa-2x mb-2 d-block"></i>
+                <span class="d-block">Nouveau Patient</span>
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a th:href="@{/medecins/nouveau}" class="btn btn-success w-100 py-3">
+                <i class="fa-solid fa-user-doctor fa-2x mb-2 d-block"></i>
+                <span class="d-block">Nouveau Médecin</span>
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a th:href="@{/rendez-vous/nouveau}" class="btn btn-info w-100 py-3">
+                <i class="fa-solid fa-calendar-plus fa-2x mb-2 d-block"></i>
+                <span class="d-block">Nouveau Rendez-vous</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fa-solid fa-calendar-alt"></i> Prochains Rendez-vous
+          </h5>
+        </div>
+        <div class="card-body">
+
+          <div th:if="${prochains.isEmpty()}" class="text-center text-muted py-5">
+            <i class="fa-solid fa-calendar-times fa-3x mb-3"></i>
+            <p class="fs-5">Aucun rendez-vous à venir</p>
+            <a th:href="@{/rendez-vous/nouveau}" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Planifier un rendez-vous
+            </a>
+          </div>
+
+          <div class="table-responsive" th:unless="${prochains.isEmpty()}">
+            <table class="table table-hover align-middle">
+              <thead>
+              <tr>
+                <th><i class="fa-solid fa-calendar"></i> Date & Heure</th>
+                <th><i class="fa-solid fa-user"></i> Patient</th>
+                <th><i class="fa-solid fa-user-doctor"></i> Médecin</th>
+                <th><i class="fa-solid fa-notes-medical"></i> Motif</th>
+                <th><i class="fa-solid fa-info-circle"></i> Statut</th>
+                <th>Actions</th>
+              </tr>
+              </thead>
+
+              <tbody>
+              <tr th:each="rdv : ${prochains}">
+                <td>
+                  <strong th:text="${#temporals.format(rdv.dateHeure, 'dd/MM/yyyy')}"></strong>
+                  <br>
+                  <small class="text-muted">
+                    <i class="fa-solid fa-clock"></i>
+                    <span th:text="${#temporals.format(rdv.dateHeure, 'HH:mm')}"></span>
+                  </small>
+                </td>
+
+                <td>
+                  <div class="d-flex align-items-center">
+                    <img th:src="@{${rdv.patient.photoUrlOrDefault}}"
+                         class="avatar-small me-2" alt="Patient">
+                    <span th:text="${rdv.patient.nomComplet}"></span>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="d-flex align-items-center">
+                    <img th:src="@{${rdv.medecin.photoUrlOrDefault}}"
+                         class="avatar-small me-2" alt="Médecin">
+                    <span th:text="${rdv.medecin.nomComplet}"></span>
+                  </div>
+                </td>
+
+                <td th:text="${rdv.motif}"></td>
+
+                <td>
+                  <span th:switch="${rdv.statut.name()}">
+                    <span th:case="'PLANIFIE'" class="badge bg-warning text-dark"
+                          th:text="${rdv.statut.libelle}"></span>
+                    <span th:case="'CONFIRME'" class="badge bg-success"
+                          th:text="${rdv.statut.libelle}"></span>
+                    <span th:case="'TERMINE'" class="badge bg-secondary"
+                          th:text="${rdv.statut.libelle}"></span>
+                    <span th:case="*" class="badge bg-danger"
+                          th:text="${rdv.statut.libelle}"></span>
+                  </span>
+                </td>
+
+                <td>
+                  <a th:href="@{/rendez-vous/{id}/modifier(id=${rdv.id})}"
+                     class="btn btn-sm btn-outline-primary">
+                    <i class="fa-solid fa-edit"></i>
+                  </a>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="text-end mt-3" th:unless="${prochains.isEmpty()}">
+            <a th:href="@{/rendez-vous}" class="btn btn-outline-primary">
+              <i class="fa-solid fa-list"></i> Voir tous les rendez-vous
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

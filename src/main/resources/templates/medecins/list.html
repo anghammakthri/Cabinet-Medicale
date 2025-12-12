@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+  <title>Liste des Médecins - Cabinet Médical</title>
+</head>
+<body>
+<div th:fragment="content">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+      <i class="fas fa-user-md text-success"></i> Liste des Médecins
+    </h2>
+    <a th:href="@{/medecins/nouveau}" class="btn btn-success">
+      <i class="fas fa-plus"></i> Nouveau Médecin
+    </a>
+  </div>
+  <div class="card mb-4">
+    <div class="card-body">
+      <form th:action="@{/medecins}" method="get" class="row g-3 align-items-end">
+        <div class="col-md-10">
+          <label for="specialite" class="form-label">
+            <i class="fas fa-search"></i> Rechercher par spécialité
+          </label>
+          <select class="form-select" name="specialite" id="specialite" onchange="this.form.submit()">
+            <option value="">-- Toutes les spécialités --</option>
+            <option value="Médecine Générale" th:selected="${specialite == 'Médecine Générale'}">Médecine Générale</option>
+            <option value="Cardiologie" th:selected="${specialite == 'Cardiologie'}">Cardiologie</option>
+            <option value="Dermatologie" th:selected="${specialite == 'Dermatologie'}">Dermatologie</option>
+            <option value="Pédiatrie" th:selected="${specialite == 'Pédiatrie'}">Pédiatrie</option>
+            <option value="Gynécologie" th:selected="${specialite == 'Gynécologie'}">Gynécologie</option>
+            <option value="Psychiatrie" th:selected="${specialite == 'Psychiatrie'}">Psychiatrie</option>
+            <option value="Ophtalmologie" th:selected="${specialite == 'Ophtalmologie'}">Ophtalmologie</option>
+            <option value="ORL" th:selected="${specialite == 'ORL'}">ORL</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <a th:href="@{/medecins}" class="btn btn-secondary w-100">
+            <i class="fas fa-redo"></i> Réinitialiser
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div th:if="${medecins.isEmpty()}" class="card">
+    <div class="card-body text-center text-muted py-5">
+      <i class="fas fa-user-md fa-5x mb-3 opacity-25"></i>
+      <h4>Aucun médecin trouvé</h4>
+      <p>Commencez par ajouter un nouveau médecin</p>
+      <a th:href="@{/medecins/nouveau}" class="btn btn-success">
+        <i class="fas fa-plus"></i> Ajouter un médecin
+      </a>
+    </div>
+  </div>
+  <div class="row g-4" th:unless="${medecins.isEmpty()}">
+    <div class="col-md-6 col-lg-4" th:each="medecin : ${medecins}">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body text-center">
+          <!-- Photo du médecin -->
+          <div class="mb-3">
+            <img th:src="@{${medecin.photoUrlOrDefault}}"
+                 class="avatar-preview"
+                 alt="Photo du médecin">
+          </div>
+          <h5 class="card-title text-success fw-bold mb-2" th:text="${medecin.nomComplet}"></h5>
+          <h6 class="card-subtitle text-muted mb-3">
+            <i class="fas fa-stethoscope"></i>
+            <span th:text="${medecin.specialite}"></span>
+          </h6>
+          <div class="text-start small mb-3">
+            <p class="mb-1" th:if="${medecin.telephone != null}">
+              <i class="fas fa-phone text-success"></i>
+              <span th:text="${medecin.telephone}"></span>
+            </p>
+            <p class="mb-1" th:if="${medecin.email != null}">
+              <i class="fas fa-envelope text-success"></i>
+              <span th:text="${medecin.email}"></span>
+            </p>
+            <p class="mb-1" th:if="${medecin.anneesExperience != null}">
+              <i class="fas fa-award text-warning"></i>
+              <span th:text="${medecin.anneesExperience} + ' ans expérience'"></span>
+            </p>
+            <p class="mb-1" th:if="${medecin.tarifConsultation != null}">
+              <i class="fas fa-euro-sign text-info"></i>
+              <span th:text="${medecin.tarifConsultation + ' dt'}"></span>
+            </p>
+          </div>
+          <div class="mb-3">
+                            <span class="badge bg-info">
+                                <i class="fas fa-calendar-check"></i>
+                                <span th:text="${medecin.rendezVous.size() + ' RDV'}"></span>
+                            </span>
+          </div>
+          <p class="text-muted small" th:if="${medecin.bio != null}"
+             th:text="${#strings.abbreviate(medecin.bio, 100)}"></p>
+        </div>
+        <div class="card-footer bg-white border-0">
+          <div class="d-grid gap-2">
+            <a th:href="@{/medecins/{id}(id=${medecin.id})}"
+               class="btn btn-outline-info btn-sm">
+              <i class="fas fa-eye"></i> Voir le profil
+            </a>
+            <div class="btn-group" role="group">
+              <a th:href="@{/medecins/{id}/modifier(id=${medecin.id})}"
+                 class="btn btn-outline-warning btn-sm">
+                <i class="fas fa-edit"></i> Modifier
+              </a>
+              <a th:href="@{/medecins/{id}/supprimer(id=${medecin.id})}"
+                 class="btn btn-outline-danger btn-sm"
+                 onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce médecin ?')">
+                <i class="fas fa-trash"></i> Supprimer
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 text-center" th:unless="${medecins.isEmpty()}">
+    <p class="text-muted">
+      <i class="fas fa-info-circle"></i>
+      Total: <strong th:text="${medecins.size()}"></strong> médecin(s)
+    </p>
+  </div>
+</div>
+</body>
+</html>
